@@ -111,6 +111,14 @@ Business Dashboard ini dibangun untuk membantu manajemen dan tim akademik **Jaya
 - **Link Aplikasi Web (Streamlit Community Cloud):** [https://student-dropout-monitoringgit.streamlit.app/](https://student-dropout-monitoringgit.streamlit.app/)
 - **Source Code (`app.py`):** [rifqiafr/student-dropout-monitoring](https://github.com/rifqiafr/student-dropout-monitoring)
 
+**Fitur Web Streamlit & Kegunaannya bagi Jaya Jaya Institut:**
+
+| Fitur / Tab | Deskripsi Fitur | Kegunaan Praktis |
+| :--- | :--- | :--- |
+| **📊 Dashboard Monitoring** | 4 filter interaktif (*Status SPP*, *Beasiswa*, *Kelompok Usia*, *Gender*), 4 metrik KPI (*Total Mahasiswa*, *Dropout Rate*, *Tingkat Kelulusan*, *Masih Aktif*), serta 4 grafik tren *dropout* & kelulusan MK semester 1–2. | Membantu pimpinan akademik dan tim kemahasiswaan memantau kondisi performa mahasiswa secara cepat tanpa perlu membuka SQL/Metabase, serta mengeksplorasi segmen mana yang paling rentan *dropout*. |
+| **🔍 Prediksi Individu** | Formulir input profil akademik & finansial untuk 1 mahasiswa dengan hasil klasifikasi 3 kelas (`Dropout`, `Enrolled`, `Graduate`) dan grafik probabilitasnya. | Digunakan oleh **dosen wali / konselor akademik** saat sesi bimbingan untuk mendeteksi risiko *dropout* seorang mahasiswa secara *real-time* sekaligus mensimulasikan skenario perbaikan (mis. dampak pelunasan SPP atau peningkatan SKS lulus). |
+| **📂 Prediksi Batch (CSV)** | Unggah file CSV massal (mendukung pemisah `,` maupun `;`), pratinjau 20 baris hasil prediksi (`Predicted_Status`, `Prob_Dropout`, `Prob_Enrolled`, `Prob_Graduate`), dan tombol unduh CSV. | Digunakan oleh **bagian administrasi akademik** setiap awal/akhir semester untuk melakukan *scoring* ratusan hingga ribuan mahasiswa aktif sekaligus dan menghasilkan daftar prioritas penerima bimbingan atau bantuan keuangan. |
+
 **Panduan Lengkap Penggunaan Web Streamlit & `app.py`:**
 Anda dapat mengakses aplikasi melalui link Streamlit Cloud di atas secara langsung tanpa instalasi, atau secara lokal melalui `streamlit run app.py` (`http://localhost:8501`). Aplikasi memiliki 3 tab utama:
 
