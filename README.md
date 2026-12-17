@@ -144,30 +144,30 @@ Anda dapat mengakses aplikasi melalui link Streamlit Cloud di atas secara langsu
 
 ## Menjalankan Sistem Machine Learning
 
-**Model terpilih:** **RandomForestClassifier** (`n_estimators=200`, `max_depth=16`, `min_samples_leaf=2`, `class_weight="balanced"`) dalam satu `Pipeline` utuh (`StandardScaler` untuk 27 fitur numerik/biner dan `OneHotEncoder` untuk 9 fitur nominal berkode angka), disimpan di `model/dropout_model.joblib`.
+**Model terpilih:** **HistGradientBoostingClassifier** (`max_iter=200`, `learning_rate=0.05`, `class_weight="balanced"`) — dipilih berdasarkan skor **CV F1-Macro tertinggi (`0,7214`)** — dalam satu `Pipeline` utuh (`StandardScaler` untuk 27 fitur numerik/biner dan `OneHotEncoder(sparse_output=False)` untuk 9 fitur nominal berkode angka), disimpan di `model/dropout_model.joblib`.
 
 **Perbandingan Kandidat Model (5-Fold Stratified Cross-Validation pada Data Latih):**
 
 | Model | CV Accuracy | CV F1-Macro |
 | --- | --- | --- |
-| HistGradientBoosting | 0,7768 | 0,7214 |
-| **RandomForest** | **0,7607** | **0,7165** |
+| **HistGradientBoosting** | **0,7768** | **0,7214** |
+| RandomForest | 0,7607 | 0,7165 |
 | LogisticRegression | 0,7513 | 0,7093 |
 | GradientBoosting | 0,7799 | 0,7082 |
 
 **Hasil Evaluasi pada Data Uji (`885` mahasiswa, proporsi asli):**
-- **Accuracy:** `0,7480` | **F1-Macro:** `0,7041` | **ROC-AUC (OvR):** `0,8851`
-- **Kelas `Dropout` (`n = 284`):** `Precision = 0,8245`, `Recall = 0,7113`, `F1-Score = 0,7637`
-- **Kelas `Enrolled` (`n = 159`):** `Precision = 0,4455`, `Recall = 0,5912`, `F1-Score = 0,5081`
-- **Kelas `Graduate` (`n = 442`):** `Precision = 0,8531`, `Recall = 0,8281`, `F1-Score = 0,8404`
+- **Accuracy:** `0,7446` | **F1-Macro:** `0,6934` | **ROC-AUC (OvR):** `0,8777`
+- **Kelas `Dropout` (`n = 284`):** `Precision = 0,7876`, `Recall = 0,7183`, `F1-Score = 0,7514`
+- **Kelas `Enrolled` (`n = 159`):** `Precision = 0,4541`, `Recall = 0,5283`, `F1-Score = 0,4884`
+- **Kelas `Graduate` (`n = 442`):** `Precision = 0,8413`, `Recall = 0,8394`, `F1-Score = 0,8403`
 
-**Batasan Model:** Pada data latih, akurasi mencapai `0,9234` vs `0,7480` pada data uji (terdapat indikasi *overfitting* moderat khas model berbasis pohon pada fitur *one-hot* berdimensi tinggi), serta kelas `Enrolled` memiliki pola yang beririsan antara mahasiswa yang akan lulus dan yang berisiko *dropout*.
+**Batasan Model:** Pada data latih, akurasi mencapai `0,9989` vs `0,7446` pada data uji (terdapat indikasi *overfitting* khas model *gradient boosting* pada fitur *one-hot* berdimensi tinggi), serta kelas `Enrolled` memiliki pola yang beririsan antara mahasiswa yang akan lulus dan yang berisiko *dropout*.
 
 ## Conclusion
 
 1. **Tingkat Dropout Tinggi:** Dari **4.424 mahasiswa**, sebanyak **1.421 (32,12%)** mengalami `Dropout`, **2.209 (49,93%)** `Graduate`, dan **794 (17,95%)** masih `Enrolled`.
 2. **Faktor Utama Berasosiasi dengan Dropout:** Status pembayaran SPP menunggak (`Tuition_fees_up_to_date = 0`), kepemilikan utang (`Debtor = 1`), ketiadaan beasiswa (`Scholarship_holder = 0`), usia masuk yang lebih tua, serta rendahnya jumlah mata kuliah yang lulus pada semester 1 dan 2 berasosiasi signifikan dengan status `Dropout` (uji *Chi-Square*, `p < 0,05`).
-3. **Deteksi Dini & Pemantauan:** Model `RandomForestClassifier` mampu mendeteksi kelas `Dropout` dengan `Precision = 82,45%` dan `Recall = 71,13%` (`ROC-AUC OvR = 0,8851`), yang langsung terintegrasi ke dashboard dan fitur prediksi di `app.py`.
+3. **Deteksi Dini & Pemantauan:** Model `HistGradientBoostingClassifier` mampu mendeteksi kelas `Dropout` dengan `Precision = 78,76%` dan `Recall = 71,83%` (`ROC-AUC OvR = 0,8777`), yang langsung terintegrasi ke dashboard dan fitur prediksi di `app.py`.
 
 ### Rekomendasi Action Items
 
