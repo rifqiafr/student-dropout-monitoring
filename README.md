@@ -26,22 +26,28 @@ Tingginya angka *dropout* berdampak pada menurunnya tingkat kelulusan institusi,
 
 **Sumber data:** [Students' Performance Dataset (Dicoding)](https://github.com/dicodingacademy/dicoding_dataset/blob/main/students_performance/README.md)
 
-**Setup Environment & Menjalankan Secara Lokal:**
+**Setup Virtual Environment (`venv`) & Menjalankan Aplikasi Lokal:**
 
 ```bash
-# 1. Buat dan aktifkan virtual environment
+# 1. Buat virtual environment
 python -m venv .venv
+
+# 2. Aktifkan virtual environment
+# Windows (Command Prompt / CMD):
+.venv\Scripts\activate.bat
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
 # Linux / macOS:
 source .venv/bin/activate
-# Windows:
-.venv\Scripts\activate
 
-# 2. Instal dependensi dengan versi terkunci
+# 3. Instal dependensi dengan versi terkunci
 pip install -r requirements.txt
 
-# 3. Jalankan aplikasi Streamlit (Dashboard & Prediksi)
+# 4. Jalankan aplikasi Streamlit (Dashboard & Prediksi)
 streamlit run app.py
 ```
+
+> **Catatan:** Setelah `streamlit run app.py` dijalankan, aplikasi akan terbuka di browser pada alamat lokal `http://localhost:8501`. Untuk menonaktifkan virtual environment setelah selesai, jalankan perintah `deactivate`.
 
 **Deploy ke Streamlit Community Cloud:**
 1. Unggah seluruh file proyek (`app.py`, `requirements.txt`, `data_cleaned.csv`, `model/dropout_model.joblib`) ke repositori GitHub: [rifqiafr/student-dropout-monitoring](https://github.com/rifqiafr/student-dropout-monitoring).
@@ -50,34 +56,83 @@ streamlit run app.py
 
 ## Business Dashboard (Metabase)
 
-Dashboard pemantauan performa dan risiko *dropout* mahasiswa dibuat menggunakan **Metabase** pada koleksi `39-submission-akhir` dengan sumber data `Student's Performance` (`public.students_data_cleaned` dari `data_cleaned.csv`).
+**Penjelasan Business Dashboard:**
+Business Dashboard ini dibangun untuk membantu manajemen dan tim akademik **Jaya Jaya Institut** memahami profil mahasiswa secara menyeluruh, memantau tren performa akademik, serta mengidentifikasi faktor finansial dan demografi yang paling berkontribusi terhadap angka *dropout*. Melalui 4 filter interaktif dan 12 kartu visualisasi, pihak kampus dapat langsung melihat gambaran makro (KPI) hingga daftar mikro mahasiswa aktif (`Enrolled`) yang membutuhkan intervensi bimbingan dan bantuan finansial segera.
 
-- **Akses Dashboard Lokal:** `http://localhost:3000/dashboard/68`
+**Letak Dashboard & Kredensial Metabase:**
+- **Koleksi Metabase:** `39-submission-akhir` (`http://localhost:3000/collection/39-submission-akhir`)
+- **URL Dashboard:** `http://localhost:3000/dashboard/68` (*Jaya Jaya Institut - Student Performance & Dropout Monitoring*)
+- **Sumber Data:** Database `Student's Performance` — tabel `public.students_data_cleaned` (hasil ekspor `data_cleaned.csv`)
 - **Kredensial Login Metabase:**
   - **Email:** `root@mail.com`
   - **Password:** `root123`
 
-**Komponen Dashboard (12 Kartu & 4 Filter Interaktif):**
-- **Filter Interaktif:** `Status SPP`, `Kelompok Usia`, `Beasiswa`, dan `Gender`.
-- **KPI Utama:** `Total Mahasiswa` (4.424), `Tingkat Dropout (%)` (32,12%), `Tingkat Kelulusan (%)` (49,93%), dan `Mahasiswa Aktif (Enrolled)` (794).
-- **Analisis Faktor Finansial & Demografi:** `Distribusi Status Mahasiswa`, `Dropout Rate (%) Berdasarkan Status Pembayaran SPP`, `Dropout Rate (%) Berdasarkan Status Beasiswa`, `Dropout Rate (%) Berdasarkan Kepemilikan Utang`, serta `Dropout Rate (%) Berdasarkan Kelompok Usia & Gender`.
-- **Analisis Performa Akademik & Daftar Aksi:** `Rata-rata Mata Kuliah Lulus (Sem. 1 & 2) per Status`, `Rata-rata Nilai Akademik (Sem. 1 & 2) per Status`, serta tabel `Prioritas Intervensi: Mahasiswa Aktif (Enrolled) Berisiko Tinggi`.
+**Daftar Filter Interaktif & Question (Card) yang Dibuat:**
+- **4 Filter Interaktif Dashboard:** `Status SPP` (`TuitionStatus`), `Kelompok Usia` (`AgeGroup`), `Beasiswa` (`ScholarshipStatus`), dan `Gender` (`GenderLabel`).
+- **12 Question (Card):**
 
-**Menjalankan Ulang / Ekspor Database Metabase (Docker):**
-```bash
-# Ekspor database instance dari container Metabase (asumsi nama container: metabase)
-docker cp metabase:/metabase-data/metabase.db.mv.db ./metabase.db.mv.db
-```
+| Card ID | Nama Question | Tipe Visualisasi | Tujuan Pemantauan |
+| :---: | :--- | :--- | :--- |
+| `125` | Total Mahasiswa | Scalar (KPI) | Menampilkan total populasi mahasiswa (`4.424`). |
+| `126` | Tingkat Dropout (%) | Scalar (KPI) | Memantau persentase mahasiswa berstatus `Dropout` (`32,12%`). |
+| `127` | Tingkat Kelulusan (%) | Scalar (KPI) | Memantau persentase mahasiswa berstatus `Graduate` (`49,93%`). |
+| `128` | Mahasiswa Aktif (Enrolled) | Scalar (KPI) | Menampilkan jumlah mahasiswa aktif saat ini (`794`). |
+| `129` | Distribusi Status Mahasiswa | Bar Chart | Membandingkan jumlah mahasiswa `Graduate`, `Dropout`, dan `Enrolled`. |
+| `130` | Dropout Rate (%) Berdasarkan Status Pembayaran SPP | Bar Chart | Mengukur lonjakan risiko *dropout* pada mahasiswa yang menunggak SPP. |
+| `131` | Dropout Rate (%) Berdasarkan Status Beasiswa | Bar Chart | Mengevaluasi dampak beasiswa terhadap penurunan angka *dropout*. |
+| `132` | Dropout Rate (%) Berdasarkan Kepemilikan Utang | Bar Chart | Membandingkan *dropout rate* mahasiswa berutang vs tidak berutang. |
+| `133` | Dropout Rate (%) Berdasarkan Kelompok Usia & Gender | Grouped Bar | Memetakan risiko *dropout* lintas kelompok usia masuk dan gender. |
+| `134` | Rata-rata Mata Kuliah Lulus (Sem. 1 & 2) per Status | Grouped Bar | Membandingkan jumlah SKS/MK lulus semester 1–2 antar status. |
+| `156` | Rata-rata Nilai Akademik (Sem. 1 & 2) per Status | Grouped Bar | Membandingkan rata-rata nilai akademik semester 1–2 antar status. |
+| `135` | Prioritas Intervensi: Mahasiswa Aktif (Enrolled) Berisiko Tinggi | Table | Daftar hingga 50 mahasiswa `Enrolled` yang menunggak SPP, berutang, atau MK lulus Sem. 1 `<= 2`. |
+
+**Langkah-langkah Menjalankan & Mengekspor Metabase dengan Docker:**
+1. **Menjalankan Metabase baru menggunakan Docker:**
+   ```bash
+   docker run -d -p 3000:3000 --name metabase metabase/metabase
+   ```
+2. **Mengekspor database instance Metabase** (setelah dashboard selesai dibuat pada container bernama `metabase`):
+   ```bash
+   docker cp metabase:/metabase-data/metabase.db.mv.db ./metabase.db.mv.db
+   ```
+3. **Menjalankan ulang Metabase dengan database hasil ekspor (`metabase.db.mv.db`):**
+   ```bash
+   # Pastikan berada di direktori yang berisi metabase.db.mv.db
+   docker run -d -p 3000:3000 \
+     -v "${PWD}/metabase.db.mv.db:/metabase-data/metabase.db.mv.db" \
+     -e MB_DB_FILE=/metabase-data/metabase.db \
+     --name metabase-submission \
+     metabase/metabase
+   ```
+   Setelah container berjalan, buka `http://localhost:3000` dan login menggunakan `root@mail.com` / `root123`.
 
 ## Prototype Sistem Machine Learning (Streamlit)
 
-- **Link Aplikasi (Streamlit Community Cloud):** [https://student-dropout-monitoringgit.streamlit.app/](https://student-dropout-monitoringgit.streamlit.app/)
+- **Link Aplikasi Web (Streamlit Community Cloud):** [https://student-dropout-monitoringgit.streamlit.app/](https://student-dropout-monitoringgit.streamlit.app/)
 - **Source Code (`app.py`):** [rifqiafr/student-dropout-monitoring](https://github.com/rifqiafr/student-dropout-monitoring)
 
-Aplikasi Streamlit menyediakan 3 tab utama untuk pihak manajemen akademik:
-1. **📊 Dashboard Monitoring:** Menampilkan KPI (`Total Mahasiswa`, `Dropout Rate`, `Tingkat Kelulusan`, `Masih Aktif`), filter interaktif (`Status SPP`, `Beasiswa`, `Kelompok Usia`, `Gender`), serta visualisasi status mahasiswa, dampak tunggakan SPP & beasiswa, dan rata-rata mata kuliah lulus semester 1–2.
-2. **🔍 Prediksi Individu:** Form simulasi input profil akademik dan finansial mahasiswa untuk memprediksi kelas (`Dropout`, `Enrolled`, `Graduate`) beserta probabilitasnya.
-3. **📂 Prediksi Batch (CSV):** Unggah file CSV (`data_cleaned.csv` atau `data.csv`) untuk memprediksi banyak mahasiswa sekaligus dan mengunduh hasilnya dalam format CSV.
+**Panduan Lengkap Penggunaan Web Streamlit & `app.py`:**
+Anda dapat mengakses aplikasi melalui link Streamlit Cloud di atas secara langsung tanpa instalasi, atau secara lokal melalui `streamlit run app.py` (`http://localhost:8501`). Aplikasi memiliki 3 tab utama:
+
+1. **Tab `📊 Dashboard Monitoring`:**
+   - Gunakan 4 filter di bagian atas (**Status SPP**, **Beasiswa**, **Kelompok Usia**, **Gender**) untuk menyaring data `data_cleaned.csv` secara *real-time*.
+   - Bagian KPI di bawah filter otomatis memperbarui **Total Mahasiswa**, **Dropout Rate**, **Tingkat Kelulusan**, dan **Masih Aktif (Enrolled)** sesuai filter yang aktif.
+   - Empat grafik di bawahnya menampilkan distribusi status mahasiswa, persentase *dropout* berdasarkan status SPP dan beasiswa, serta rata-rata mata kuliah lulus semester 1 dan 2.
+
+2. **Tab `🔍 Prediksi Individu`:**
+   - Isi formulir profil mahasiswa (Usia saat Mendaftar, Gender, Status Pernikahan, Waktu Kuliah, Nilai Masuk, Status SPP, Status Utang, Penerima Beasiswa, Kode Prodi, serta jumlah SKS/MK diambil, lulus, dan rata-rata nilai Semester 1 & 2).
+   - Klik tombol **Prediksi Status Mahasiswa**.
+   - Sistem akan menampilkan hasil klasifikasi:
+     - **Dropout** (merah): mahasiswa berisiko tinggi dan perlu bimbingan akademik/finansial segera.
+     - **Enrolled** (kuning): mahasiswa perlu pemantauan perkembangan akademik semester berjalan.
+     - **Graduate** (hijau): performa akademik dan finansial berada pada jalur lulus.
+   - Di bawah status prediksi, ditampilkan grafik batang probabilitas untuk ketiga kelas (`Dropout`, `Enrolled`, `Graduate`).
+
+3. **Tab `📂 Prediksi Batch (CSV)`:**
+   - Pilih pemisah kolom CSV yang sesuai dengan file Anda: koma (`,`) untuk `data_cleaned.csv` atau titik koma (`;`) untuk dataset mentah `data.csv`.
+   - Unggah file `.csv` yang memuat 36 kolom fitur mahasiswa.
+   - Aplikasi akan memprediksi seluruh baris sekaligus, menampilkan pratinjau 20 baris pertama lengkap dengan kolom `Predicted_Status`, `Prob_Dropout`, `Prob_Enrolled`, dan `Prob_Graduate`.
+   - Klik **Unduh Hasil Prediksi (CSV)** untuk mengunduh file `hasil_prediksi_jaya_jaya_institut.csv`.
 
 ## Menjalankan Sistem Machine Learning
 
