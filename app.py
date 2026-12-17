@@ -14,20 +14,21 @@ MODEL_PATH = os.path.join("model", "dropout_model.joblib")
 DATA_PATH = "data_cleaned.csv"
 
 FEATURE_COLS = [
-    "Marital_status", "Application_mode", "Application_order", "Course",
-    "Daytime_evening_attendance", "Previous_qualification", "Previous_qualification_grade",
-    "Nacionality", "Mothers_qualification", "Fathers_qualification",
-    "Mothers_occupation", "Fathers_occupation", "Admission_grade",
-    "Displaced", "Educational_special_needs", "Debtor",
-    "Tuition_fees_up_to_date", "Gender", "Scholarship_holder",
-    "Age_at_enrollment", "International",
-    "Curricular_units_1st_sem_credited", "Curricular_units_1st_sem_enrolled",
-    "Curricular_units_1st_sem_evaluations", "Curricular_units_1st_sem_approved",
-    "Curricular_units_1st_sem_grade", "Curricular_units_1st_sem_without_evaluations",
-    "Curricular_units_2nd_sem_credited", "Curricular_units_2nd_sem_enrolled",
-    "Curricular_units_2nd_sem_evaluations", "Curricular_units_2nd_sem_approved",
-    "Curricular_units_2nd_sem_grade", "Curricular_units_2nd_sem_without_evaluations",
-    "Unemployment_rate", "Inflation_rate", "GDP",
+    "Marital_status",
+    "Course",
+    "Age_at_enrollment",
+    "Gender",
+    "Daytime_evening_attendance",
+    "Admission_grade",
+    "Tuition_fees_up_to_date",
+    "Debtor",
+    "Scholarship_holder",
+    "Curricular_units_1st_sem_enrolled",
+    "Curricular_units_1st_sem_approved",
+    "Curricular_units_1st_sem_grade",
+    "Curricular_units_2nd_sem_enrolled",
+    "Curricular_units_2nd_sem_approved",
+    "Curricular_units_2nd_sem_grade",
 ]
 
 
@@ -50,7 +51,7 @@ model = load_model()
 df_dash = load_data()
 
 st.title("🎓 Jaya Jaya Institut — Dashboard & Deteksi Dini Dropout")
-st.caption("Pemantauan performa akademik & finansial mahasiswa serta prediksi 3 kelas (`Dropout`, `Enrolled`, `Graduate`).")
+st.caption("Pemantauan performa akademik & finansial mahasiswa serta prediksi risiko biner (`Dropout` vs `Graduate`) menggunakan 15 fitur inti.")
 
 tab_dash, tab_single, tab_batch = st.tabs([
     "📊 Dashboard Monitoring",
@@ -140,53 +141,38 @@ with tab_single:
     if submitted:
         row = {
             "Marital_status": marital,
-            "Application_mode": 1,
-            "Application_order": 1,
             "Course": course,
-            "Daytime_evening_attendance": attendance,
-            "Previous_qualification": 1,
-            "Previous_qualification_grade": 130.0,
-            "Nacionality": 1,
-            "Mothers_qualification": 1,
-            "Fathers_qualification": 1,
-            "Mothers_occupation": 5,
-            "Fathers_occupation": 5,
-            "Admission_grade": admission_grade,
-            "Displaced": 1,
-            "Educational_special_needs": 0,
-            "Debtor": debtor,
-            "Tuition_fees_up_to_date": tuition_ok,
-            "Gender": gender,
-            "Scholarship_holder": scholarship,
             "Age_at_enrollment": age,
-            "International": 0,
-            "Curricular_units_1st_sem_credited": 0,
+            "Gender": gender,
+            "Daytime_evening_attendance": attendance,
+            "Admission_grade": admission_grade,
+            "Tuition_fees_up_to_date": tuition_ok,
+            "Debtor": debtor,
+            "Scholarship_holder": scholarship,
             "Curricular_units_1st_sem_enrolled": sem1_enrolled,
-            "Curricular_units_1st_sem_evaluations": sem1_enrolled,
             "Curricular_units_1st_sem_approved": sem1_approved,
             "Curricular_units_1st_sem_grade": sem1_grade,
-            "Curricular_units_1st_sem_without_evaluations": 0,
-            "Curricular_units_2nd_sem_credited": 0,
             "Curricular_units_2nd_sem_enrolled": sem2_enrolled,
-            "Curricular_units_2nd_sem_evaluations": sem2_enrolled,
             "Curricular_units_2nd_sem_approved": sem2_approved,
             "Curricular_units_2nd_sem_grade": sem2_grade,
-            "Curricular_units_2nd_sem_without_evaluations": 0,
-            "Unemployment_rate": 10.8,
-            "Inflation_rate": 1.4,
-            "GDP": 1.74,
         }
         X_in = pd.DataFrame([row])[FEATURE_COLS]
-        pred_label = model.predict(X_in)[0]
+        pred_code = int(model.predict(X_in)[0])
         probs = model.predict_proba(X_in)[0]
-        prob_df = pd.DataFrame({"Status": model.classes_, "Probabilitas": np.round(probs, 4)})
+        classes = list(model.classes_)
+        prob_grad = float(probs[classes.index(0)]) if 0 in classes else float(probs[0])
+        prob_drop = float(probs[classes.index(1)]) if 1 in classes else float(probs[1])
+        pred_label = "Dropout" if pred_code == 1 else "Graduate"
 
-        if pred_label == "Dropout":
-            st.error(f"Prediksi: **{pred_label}** — Mahasiswa ini memerlukan bimbingan akademik/finansial segera.")
-        elif pred_label == "Enrolled":
-            st.warning(f"Prediksi: **{pred_label}** — Pantau perkembangan akademik semester berjalan.")
+        prob_df = pd.DataFrame({
+            "Status": ["Graduate", "Dropout"],
+            "Probabilitas": [round(prob_grad, 4), round(prob_drop, 4)],
+        })
+
+        if pred_code == 1:
+            st.error(f"Prediksi: **{pred_label}** (Probabilitas Dropout: **{prob_drop*100:.2f}%**) — Mahasiswa ini memerlukan bimbingan akademik/finansial segera.")
         else:
-            st.success(f"Prediksi: **{pred_label}** — Performa akademik dan finansial berada pada jalur lulus.")
+            st.success(f"Prediksi: **{pred_label}** (Probabilitas Lulus: **{prob_grad*100:.2f}%**) — Performa akademik dan finansial berada pada jalur lulus.")
 
         st.bar_chart(prob_df.set_index("Status"))
 
@@ -203,10 +189,14 @@ with tab_batch:
         else:
             preds = model.predict(df_up[cols])
             probs = model.predict_proba(df_up[cols])
+            classes = list(model.classes_)
+            idx_grad = classes.index(0) if 0 in classes else 0
+            idx_drop = classes.index(1) if 1 in classes else 1
+
             out = df_up.copy()
-            out["Predicted_Status"] = preds
-            for idx, cls_name in enumerate(model.classes_):
-                out[f"Prob_{cls_name}"] = np.round(probs[:, idx], 4)
+            out["Predicted_Status"] = np.where(preds == 1, "Dropout", "Graduate")
+            out["Prob_Graduate"] = np.round(probs[:, idx_grad], 4)
+            out["Prob_Dropout"] = np.round(probs[:, idx_drop], 4)
             st.success(f"Berhasil memprediksi {len(out):,} baris data.")
             st.dataframe(out.head(20), use_container_width=True)
             st.download_button(
