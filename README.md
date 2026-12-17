@@ -18,13 +18,18 @@ Tingginya angka *dropout* berdampak pada menurunnya tingkat kelulusan institusi,
 
 ### Cakupan Proyek
 
-- **Tahapan:** *Data Understanding*, *Data Preparation* (ekspor dataset siap-dashboard & pemisahan fitur eksplisit), *Exploratory Data Analysis* (EDA) beserta uji *Chi-Square*, pembuatan *Business Dashboard* dengan **Metabase**, *Modeling* klasifikasi 3 kelas, *Evaluation*, serta *Deployment* aplikasi web interaktif dengan **Streamlit**.
-- **Tools:** Python (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `scikit-learn`, `joblib`), **Metabase**, **Streamlit**, dan Jupyter Notebook.
+- **Tahapan:** *Data Understanding*, *Data Preparation* (ekspor dataset siap-dashboard, *filtering* status `Dropout` & `Graduate` untuk target biner serta pemisahan `Enrolled` untuk prediksi masa depan, dan penyelarasan 15 fitur inti), *Exploratory Data Analysis* (EDA) beserta uji *Chi-Square*, pembuatan *Business Dashboard* dengan **Metabase**, *Modeling* klasifikasi biner, *Evaluation*, serta *Deployment* aplikasi web interaktif dengan **Streamlit**.
+- **Tools:** Python (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `scikit-learn`, `joblib`), **Metabase (`v0.65.9.1`)**, **Streamlit**, dan Jupyter Notebook.
 - **Deliverables:** `notebook.ipynb`, `data_cleaned.csv`, `model/dropout_model.joblib`, `app.py`, `requirements.txt`, dan `README.md`.
 
 ### Persiapan
 
 **Sumber data:** [Students' Performance Dataset (Dicoding)](https://github.com/dicodingacademy/dicoding_dataset/blob/main/students_performance/README.md)
+
+**Versi Environment & Tools yang Digunakan:**
+- **Python:** `3.11.9`
+- **Metabase:** `v0.65.9.1` (Docker image `metabase/metabase`)
+- **Dependensi Python:** Versi terkunci pada `requirements.txt` (`pandas==3.1.2`, `numpy==2.4.6`, `scikit-learn==1.9.1`, `streamlit==1.68.0`, dll.)
 
 **Setup Virtual Environment (`venv`) & Menjalankan Aplikasi Lokal:**
 
@@ -116,8 +121,8 @@ Business Dashboard ini dibangun untuk membantu manajemen dan tim akademik **Jaya
 | Fitur / Tab | Deskripsi Fitur | Kegunaan Praktis |
 | :--- | :--- | :--- |
 | **📊 Dashboard Monitoring** | 4 filter interaktif (*Status SPP*, *Beasiswa*, *Kelompok Usia*, *Gender*), 4 metrik KPI (*Total Mahasiswa*, *Dropout Rate*, *Tingkat Kelulusan*, *Masih Aktif*), serta 4 grafik tren *dropout* & kelulusan MK semester 1–2. | Membantu pimpinan akademik dan tim kemahasiswaan memantau kondisi performa mahasiswa secara cepat tanpa perlu membuka SQL/Metabase, serta mengeksplorasi segmen mana yang paling rentan *dropout*. |
-| **🔍 Prediksi Individu** | Formulir input profil akademik & finansial untuk 1 mahasiswa dengan hasil klasifikasi 3 kelas (`Dropout`, `Enrolled`, `Graduate`) dan grafik probabilitasnya. | Digunakan oleh **dosen wali / konselor akademik** saat sesi bimbingan untuk mendeteksi risiko *dropout* seorang mahasiswa secara *real-time* sekaligus mensimulasikan skenario perbaikan (mis. dampak pelunasan SPP atau peningkatan SKS lulus). |
-| **📂 Prediksi Batch (CSV)** | Unggah file CSV massal (mendukung pemisah `,` maupun `;`), pratinjau 20 baris hasil prediksi (`Predicted_Status`, `Prob_Dropout`, `Prob_Enrolled`, `Prob_Graduate`), dan tombol unduh CSV. | Digunakan oleh **bagian administrasi akademik** setiap awal/akhir semester untuk melakukan *scoring* ratusan hingga ribuan mahasiswa aktif sekaligus dan menghasilkan daftar prioritas penerima bimbingan atau bantuan keuangan. |
+| **🔍 Prediksi Individu** | Formulir input profil akademik & finansial untuk 1 mahasiswa (tepat 15 fitur sesuai model, tanpa nilai *hardcoded*) dengan hasil klasifikasi biner (`Dropout` vs `Graduate`) dan grafik probabilitasnya. | Digunakan oleh **dosen wali / konselor akademik** saat sesi bimbingan untuk mendeteksi risiko *dropout* seorang mahasiswa secara *real-time* sekaligus mensimulasikan skenario perbaikan (mis. dampak pelunasan SPP atau peningkatan SKS lulus). |
+| **📂 Prediksi Batch (CSV)** | Unggah file CSV massal (mendukung pemisah `,` maupun `;`), pratinjau 20 baris hasil prediksi (`Predicted_Status`, `Prob_Graduate`, `Prob_Dropout`), dan tombol unduh CSV. | Digunakan oleh **bagian administrasi akademik** setiap awal/akhir semester untuk melakukan *scoring* ratusan hingga ribuan mahasiswa aktif sekaligus dan menghasilkan daftar prioritas penerima bimbingan atau bantuan keuangan. |
 
 **Panduan Lengkap Penggunaan Web Streamlit & `app.py`:**
 Anda dapat mengakses aplikasi melalui link Streamlit Cloud di atas secara langsung tanpa instalasi, atau secara lokal melalui `streamlit run app.py` (`http://localhost:8501`). Aplikasi memiliki 3 tab utama:
@@ -128,46 +133,51 @@ Anda dapat mengakses aplikasi melalui link Streamlit Cloud di atas secara langsu
    - Empat grafik di bawahnya menampilkan distribusi status mahasiswa, persentase *dropout* berdasarkan status SPP dan beasiswa, serta rata-rata mata kuliah lulus semester 1 dan 2.
 
 2. **Tab `🔍 Prediksi Individu`:**
-   - Isi formulir profil mahasiswa (Usia saat Mendaftar, Gender, Status Pernikahan, Waktu Kuliah, Nilai Masuk, Status SPP, Status Utang, Penerima Beasiswa, Kode Prodi, serta jumlah SKS/MK diambil, lulus, dan rata-rata nilai Semester 1 & 2).
+   - Isi formulir 15 fitur profil mahasiswa (Usia saat Mendaftar, Gender, Status Pernikahan, Waktu Kuliah, Nilai Masuk, Status SPP, Status Utang, Penerima Beasiswa, Kode Prodi, serta jumlah SKS/MK diambil, lulus, dan rata-rata nilai Semester 1 & 2).
    - Klik tombol **Prediksi Status Mahasiswa**.
-   - Sistem akan menampilkan hasil klasifikasi:
+   - Sistem akan menampilkan hasil klasifikasi biner:
      - **Dropout** (merah): mahasiswa berisiko tinggi dan perlu bimbingan akademik/finansial segera.
-     - **Enrolled** (kuning): mahasiswa perlu pemantauan perkembangan akademik semester berjalan.
      - **Graduate** (hijau): performa akademik dan finansial berada pada jalur lulus.
-   - Di bawah status prediksi, ditampilkan grafik batang probabilitas untuk ketiga kelas (`Dropout`, `Enrolled`, `Graduate`).
+   - Di bawah status prediksi, ditampilkan grafik batang probabilitas untuk kelas `Graduate` dan `Dropout`.
 
 3. **Tab `📂 Prediksi Batch (CSV)`:**
    - Pilih pemisah kolom CSV yang sesuai dengan file Anda: koma (`,`) untuk `data_cleaned.csv` atau titik koma (`;`) untuk dataset mentah `data.csv`.
-   - Unggah file `.csv` yang memuat 36 kolom fitur mahasiswa.
-   - Aplikasi akan memprediksi seluruh baris sekaligus, menampilkan pratinjau 20 baris pertama lengkap dengan kolom `Predicted_Status`, `Prob_Dropout`, `Prob_Enrolled`, dan `Prob_Graduate`.
+   - Unggah file `.csv` yang memuat 15 kolom fitur inti mahasiswa.
+   - Aplikasi akan memprediksi seluruh baris sekaligus, menampilkan pratinjau 20 baris pertama lengkap dengan kolom `Predicted_Status`, `Prob_Graduate`, dan `Prob_Dropout`.
    - Klik **Unduh Hasil Prediksi (CSV)** untuk mengunduh file `hasil_prediksi_jaya_jaya_institut.csv`.
 
 ## Menjalankan Sistem Machine Learning
 
-**Model terpilih:** **HistGradientBoostingClassifier** (`max_iter=200`, `learning_rate=0.05`, `class_weight="balanced"`) — dipilih berdasarkan skor **CV F1-Macro tertinggi (`0,7214`)** — dalam satu `Pipeline` utuh (`StandardScaler` untuk 27 fitur numerik/biner dan `OneHotEncoder(sparse_output=False)` untuk 9 fitur nominal berkode angka), disimpan di `model/dropout_model.joblib`.
+**Data & Target Pemodelan:**
+- Dataset disaring hanya pada mahasiswa yang telah memiliki status akhir yang jelas: **`Dropout` (`1`, n = 1.421)** dan **`Graduate` (`0`, n = 2.209)** dengan total **3.630 baris** (`2.904` data latih, `726` data uji).
+- Sebanyak **794 mahasiswa berstatus `Enrolled`** dipisahkan dari proses pelatihan dan digunakan sebagai data prediksi masa mendatang (*inference*).
+- Model dilatih menggunakan **tepat 15 fitur inti** (`13` numerik/biner + `2` kategorikal) yang sama persis dengan input pada prototipe `app.py` (tanpa nilai *hardcoded*).
+
+**Model terpilih:** **LogisticRegression** (`max_iter=1000`, `class_weight="balanced"`) — dipilih berdasarkan skor **CV F1 (Dropout) tertinggi (`0,8798`)** — dalam satu `Pipeline` utuh (`StandardScaler` untuk 13 fitur numerik/biner dan `OneHotEncoder(sparse_output=False)` untuk 2 fitur kategorikal `Marital_status` dan `Course`), disimpan di `model/dropout_model.joblib`.
 
 **Perbandingan Kandidat Model (5-Fold Stratified Cross-Validation pada Data Latih):**
 
-| Model | CV Accuracy | CV F1-Macro |
-| --- | --- | --- |
-| **HistGradientBoosting** | **0,7768** | **0,7214** |
-| RandomForest | 0,7607 | 0,7165 |
-| LogisticRegression | 0,7513 | 0,7093 |
-| GradientBoosting | 0,7799 | 0,7082 |
+| Model | CV Accuracy | CV F1 (Dropout) | CV ROC-AUC |
+| --- | --- | --- | --- |
+| **LogisticRegression** | **0,9074** | **0,8798** | **0,9475** |
+| HistGradientBoosting | 0,9029 | 0,8709 | 0,9445 |
+| RandomForest | 0,8984 | 0,8661 | 0,9483 |
+| GradientBoosting | 0,9005 | 0,8654 | 0,9460 |
 
-**Hasil Evaluasi pada Data Uji (`885` mahasiswa, proporsi asli):**
-- **Accuracy:** `0,7446` | **F1-Macro:** `0,6934` | **ROC-AUC (OvR):** `0,8777`
-- **Kelas `Dropout` (`n = 284`):** `Precision = 0,7876`, `Recall = 0,7183`, `F1-Score = 0,7514`
-- **Kelas `Enrolled` (`n = 159`):** `Precision = 0,4541`, `Recall = 0,5283`, `F1-Score = 0,4884`
-- **Kelas `Graduate` (`n = 442`):** `Precision = 0,8413`, `Recall = 0,8394`, `F1-Score = 0,8403`
+**Hasil Evaluasi pada Data Uji (`726` mahasiswa, proporsi asli):**
+- **Accuracy:** `0,9201` | **F1-Score (Dropout):** `0,9017` | **ROC-AUC:** `0,9766`
+- **Kelas `Graduate (0)` (`n = 442`):** `Precision = 0,9571`, `Recall = 0,9095`, `F1-Score = 0,9327`
+- **Kelas `Dropout (1)` (`n = 284`):** `Precision = 0,8693`, `Recall = 0,9366`, `F1-Score = 0,9017`
 
-**Batasan Model:** Pada data latih, akurasi mencapai `0,9989` vs `0,7446` pada data uji (terdapat indikasi *overfitting* khas model *gradient boosting* pada fitur *one-hot* berdimensi tinggi), serta kelas `Enrolled` memiliki pola yang beririsan antara mahasiswa yang akan lulus dan yang berisiko *dropout*.
+**Stabilitas Model & Prediksi Data `Enrolled`:**
+- Pada data latih, akurasi mencapai `0,9112` (`ROC-AUC = 0,9525`) vs `0,9201` (`ROC-AUC = 0,9766`) pada data uji, menunjukkan generalisasi yang sangat baik dan bebas *overfitting*.
+- Saat diterapkan pada **794 mahasiswa `Enrolled`** yang dipisahkan sebelumnya, model mengidentifikasi **446 mahasiswa berpotensi `Dropout`** dan **348 mahasiswa diprediksi `Graduate`**.
 
 ## Conclusion
 
 1. **Tingkat Dropout Tinggi:** Dari **4.424 mahasiswa**, sebanyak **1.421 (32,12%)** mengalami `Dropout`, **2.209 (49,93%)** `Graduate`, dan **794 (17,95%)** masih `Enrolled`.
 2. **Faktor Utama Berasosiasi dengan Dropout:** Status pembayaran SPP menunggak (`Tuition_fees_up_to_date = 0`), kepemilikan utang (`Debtor = 1`), ketiadaan beasiswa (`Scholarship_holder = 0`), usia masuk yang lebih tua, serta rendahnya jumlah mata kuliah yang lulus pada semester 1 dan 2 berasosiasi signifikan dengan status `Dropout` (uji *Chi-Square*, `p < 0,05`).
-3. **Deteksi Dini & Pemantauan:** Model `HistGradientBoostingClassifier` mampu mendeteksi kelas `Dropout` dengan `Precision = 78,76%` dan `Recall = 71,83%` (`ROC-AUC OvR = 0,8777`), yang langsung terintegrasi ke dashboard dan fitur prediksi di `app.py`.
+3. **Deteksi Dini & Pemantauan:** Model klasifikasi biner `LogisticRegression` (15 fitur inti, tanpa nilai *hardcoded*) mampu mendeteksi kelas `Dropout` pada data uji dengan **Accuracy = 92,01%**, **Recall = 93,66%**, **Precision = 86,93%**, dan **ROC-AUC = 0,9766**, serta memetakan **446 dari 794 mahasiswa `Enrolled`** sebagai prioritas intervensi melalui dashboard dan fitur prediksi di `app.py`.
 
 ### Rekomendasi Action Items
 
