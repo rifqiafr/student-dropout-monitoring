@@ -18,8 +18,8 @@ Tingginya angka *dropout* berdampak pada menurunnya tingkat kelulusan institusi,
 
 ### Cakupan Proyek
 
-- **Tahapan:** *Data Understanding*, *Data Preparation* (ekspor dataset siap-dashboard & pemisahan fitur eksplisit), *Exploratory Data Analysis* (EDA) beserta uji *Chi-Square*, *Modeling* klasifikasi 3 kelas, *Evaluation*, serta *Deployment* aplikasi web interaktif dengan **Streamlit**.
-- **Tools:** Python (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `scikit-learn`, `joblib`), **Streamlit**, dan Jupyter Notebook.
+- **Tahapan:** *Data Understanding*, *Data Preparation* (ekspor dataset siap-dashboard & pemisahan fitur eksplisit), *Exploratory Data Analysis* (EDA) beserta uji *Chi-Square*, pembuatan *Business Dashboard* dengan **Metabase**, *Modeling* klasifikasi 3 kelas, *Evaluation*, serta *Deployment* aplikasi web interaktif dengan **Streamlit**.
+- **Tools:** Python (`pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `scikit-learn`, `joblib`), **Metabase**, **Streamlit**, dan Jupyter Notebook.
 - **Deliverables:** `notebook.ipynb`, `data_cleaned.csv`, `model/dropout_model.joblib`, `app.py`, `requirements.txt`, dan `README.md`.
 
 ### Persiapan
@@ -44,10 +44,35 @@ streamlit run app.py
 ```
 
 **Deploy ke Streamlit Community Cloud:**
-1. Unggah seluruh isi folder `jaya_jaya_institut` (`app.py`, `requirements.txt`, `data_cleaned.csv`, `model/dropout_model.joblib`) ke repositori GitHub.
-2. Buka [share.streamlit.io](https://share.streamlit.io/), pilih **New app**, arahkan ke repositori GitHub Anda dengan **Main file path:** `app.py`, lalu klik **Deploy**.
+1. Unggah seluruh file proyek (`app.py`, `requirements.txt`, `data_cleaned.csv`, `model/dropout_model.joblib`) ke repositori GitHub: [rifqiafr/student-dropout-monitoring](https://github.com/rifqiafr/student-dropout-monitoring).
+2. Buka [share.streamlit.io](https://share.streamlit.io/), pilih **New app**, arahkan ke repositori GitHub (`main` branch, **Main file path:** `app.py`), lalu klik **Deploy**.
+3. **Link Prototype Live:** [https://student-dropout-monitoringgit.streamlit.app/](https://student-dropout-monitoringgit.streamlit.app/)
 
-## Business Dashboard & Aplikasi Streamlit (`app.py`)
+## Business Dashboard (Metabase)
+
+Dashboard pemantauan performa dan risiko *dropout* mahasiswa dibuat menggunakan **Metabase** pada koleksi `39-submission-akhir` dengan sumber data `Student's Performance` (`public.students_data_cleaned` dari `data_cleaned.csv`).
+
+- **Akses Dashboard Lokal:** `http://localhost:3000/dashboard/68`
+- **Kredensial Login Metabase:**
+  - **Email:** `root@mail.com`
+  - **Password:** `root123`
+
+**Komponen Dashboard (12 Kartu & 4 Filter Interaktif):**
+- **Filter Interaktif:** `Status SPP`, `Kelompok Usia`, `Beasiswa`, dan `Gender`.
+- **KPI Utama:** `Total Mahasiswa` (4.424), `Tingkat Dropout (%)` (32,12%), `Tingkat Kelulusan (%)` (49,93%), dan `Mahasiswa Aktif (Enrolled)` (794).
+- **Analisis Faktor Finansial & Demografi:** `Distribusi Status Mahasiswa`, `Dropout Rate (%) Berdasarkan Status Pembayaran SPP`, `Dropout Rate (%) Berdasarkan Status Beasiswa`, `Dropout Rate (%) Berdasarkan Kepemilikan Utang`, serta `Dropout Rate (%) Berdasarkan Kelompok Usia & Gender`.
+- **Analisis Performa Akademik & Daftar Aksi:** `Rata-rata Mata Kuliah Lulus (Sem. 1 & 2) per Status`, `Rata-rata Nilai Akademik (Sem. 1 & 2) per Status`, serta tabel `Prioritas Intervensi: Mahasiswa Aktif (Enrolled) Berisiko Tinggi`.
+
+**Menjalankan Ulang / Ekspor Database Metabase (Docker):**
+```bash
+# Ekspor database instance dari container Metabase (asumsi nama container: metabase)
+docker cp metabase:/metabase-data/metabase.db.mv.db ./metabase.db.mv.db
+```
+
+## Prototype Sistem Machine Learning (Streamlit)
+
+- **Link Aplikasi (Streamlit Community Cloud):** [https://student-dropout-monitoringgit.streamlit.app/](https://student-dropout-monitoringgit.streamlit.app/)
+- **Source Code (`app.py`):** [rifqiafr/student-dropout-monitoring](https://github.com/rifqiafr/student-dropout-monitoring)
 
 Aplikasi Streamlit menyediakan 3 tab utama untuk pihak manajemen akademik:
 1. **📊 Dashboard Monitoring:** Menampilkan KPI (`Total Mahasiswa`, `Dropout Rate`, `Tingkat Kelulusan`, `Masih Aktif`), filter interaktif (`Status SPP`, `Beasiswa`, `Kelompok Usia`, `Gender`), serta visualisasi status mahasiswa, dampak tunggakan SPP & beasiswa, dan rata-rata mata kuliah lulus semester 1–2.
