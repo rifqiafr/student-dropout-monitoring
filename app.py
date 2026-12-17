@@ -33,7 +33,7 @@ FEATURE_COLS = [
 
 
 @st.cache_resource
-def load_model():
+def load_model(model_mtime: float):
     if not os.path.exists(MODEL_PATH):
         st.error(f"Model tidak ditemukan di `{MODEL_PATH}`. Jalankan `notebook.ipynb` terlebih dahulu.")
         st.stop()
@@ -41,14 +41,14 @@ def load_model():
 
 
 @st.cache_data
-def load_data():
+def load_data(data_mtime: float):
     if os.path.exists(DATA_PATH):
         return pd.read_csv(DATA_PATH)
     return None
 
 
-model = load_model()
-df_dash = load_data()
+model = load_model(os.path.getmtime(MODEL_PATH) if os.path.exists(MODEL_PATH) else 0.0)
+df_dash = load_data(os.path.getmtime(DATA_PATH) if os.path.exists(DATA_PATH) else 0.0)
 
 st.title("🎓 Jaya Jaya Institut — Dashboard & Deteksi Dini Dropout")
 st.caption("Pemantauan performa akademik & finansial mahasiswa serta prediksi risiko biner (`Dropout` vs `Graduate`) menggunakan 15 fitur inti.")
